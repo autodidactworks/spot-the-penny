@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+coverage
+.env*
+*.log
+# never commit real statements
+/private
+

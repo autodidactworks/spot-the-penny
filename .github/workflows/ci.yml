@@ -1,0 +1,86 @@
+name: Checks and site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, so a new security warning is seen without a push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  # A copy under another name or owner gets the right addresses by itself.
+  NEXT_PUBLIC_SITE: https://${{ github.repository_owner }}.github.io
+  NEXT_PUBLIC_SOURCE: https://github.com/${{ github.repository }}
+
+jobs:
+  check:
+    name: Lint, types, tests, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: echo "NEXT_PUBLIC_BASE=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
+      - name: Security warnings in what we ship
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Packages are signed by their registry
+        run: npm audit signatures
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Use the site and the offline copy in Chrome
+        run: npm run test:browser -- "$RUNNER_TEMP/shots"
+        env:
+          CHROME: /usr/bin/google-chrome
+      - name: Keep the offline copy
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: offline-copy
+          path: dist/offline/index.html
+          retention-days: 14
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Keep the site for the next job
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: out
+
+  # Only a public repository has Pages on the free plan. Its source has to be set to "GitHub Actions" once.
+  site:
+    name: Put the site online
+    needs: check
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

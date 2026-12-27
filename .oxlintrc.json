@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "nextjs", "oxc", "unicorn"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "import/no-cycle": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-danger": "error",
+    "no-eval": "error",
+    "eqeqeq": "error",
+    "preserve-caught-error": "error",
+    "jsx-a11y/label-has-associated-control": ["error", { "controlComponents": ["PercentInput"] }],
+    "jsx-a11y/no-noninteractive-tabindex": ["error", { "roles": ["region"], "tags": [] }],
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/anchor-is-valid": "off",
+    "jsx-a11y/control-has-associated-label": "off"
+  },
+  "env": { "browser": true, "node": true },
+  "ignorePatterns": ["dist", ".next"]
+}
