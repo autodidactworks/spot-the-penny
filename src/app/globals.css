@@ -74,7 +74,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 .bridge > li { border-bottom: 1px solid var(--line); }
 .bridge, .causes { overflow-wrap: anywhere; }
 .bridge small { display: block; color: var(--soft); }
-.bridge button:hover, .bridge button[aria-pressed=true] { background: var(--raise); }
+.bridge button:hover, .bridge button[aria-pressed=true] { background: var(--raise); box-shadow: -10px 0 var(--raise), 10px 0 var(--raise); }
 .track { position: relative; height: 14px; }
 .track s { position: absolute; inset-block: 0; border-radius: 3px; background: #fff; }
 .track i { position: absolute; top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--side); }
@@ -268,8 +268,10 @@ h1:focus, h2:focus, #pending:focus { outline: 0; }
   .preview td { white-space: normal; }
   #tool > #files, #tool > #sides, #together li, #loose li, #every li { grid-template-columns: minmax(0, 1fr); }
   .drop { min-height: 0; padding: 24px 20px; }
-  .drop li { flex-wrap: wrap; }
-  .drop li > span { flex: 1 0 100%; }
+  /* With two buttons, they go under the name. */
+  .drop ul { gap: 14px; }
+  .drop li:has(> button ~ button) { flex-wrap: wrap; }
+  .drop li:has(> button ~ button) > span { flex: 1 0 100%; }
   .ask { padding: 24px 20px; }
   #does dl, #leaves dl { grid-template-columns: minmax(0, 1fr); }
   #history li { grid-template-columns: minmax(0, 1fr); }
